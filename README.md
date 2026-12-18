@@ -247,6 +247,8 @@ The scoreboard and the remotes must run the same version of the wireless protoco
 
 ESP-NOW requires the scoreboard and remotes to be on the same Wi-Fi channel. Neither joins a Wi-Fi network, so they stay on the default channel. Don't set up Wi-Fi (`CIRCUITPY_WIFI_SSID`) on the scoreboard, or it moves to the router's channel and stops hearing the remotes.
 
+CircuitPython's ESP-NOW receive buffer occasionally gets corrupted (`ValueError: Invalid buffer`, [issue 9816](https://github.com/adafruit/circuitpython/issues/9816)). The scoreboard then reopens its receiver and the match carries on; the remotes' repeated messages normally make up for any that were lost.
+
 Set `REMOTES_ENABLED = False` in `src/tt_scoreboard/app.py` to turn off the radio on the scoreboard.
 
 ## Usage

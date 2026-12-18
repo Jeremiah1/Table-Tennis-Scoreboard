@@ -89,10 +89,20 @@ class RemoteReceiver:
     def poll(self, now):
         """Return (side, event) pairs, where event is PRESSED, RELEASED or LOST."""
         events = []
-        packet = self._espnow.read()
-        while packet is not None:
-            events.extend(self._buttons.receive(packet.msg, now))
+        try:
             packet = self._espnow.read()
+            while packet is not None:
+                events.extend(self._buttons.receive(packet.msg, now))
+                packet = self._espnow.read()
+        except ValueError as error:
+            # CircuitPython's receive buffer isn't locked against the Wi-Fi task
+            # filling it, so it occasionally gets scrambled ("Invalid buffer") and
+            # every later read can fail too. A new receiver starts with a clean
+            # one; the remotes' repeats and counters make up for lost packets.
+            # https://github.com/adafruit/circuitpython/issues/9816
+            print("Restarting the remote receiver:", error)
+            self._espnow.deinit()
+            self._espnow = espnow.ESPNow()
         events.extend(self._buttons.check_timeouts(now))
         return events
 
